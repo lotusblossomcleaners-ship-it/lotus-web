@@ -403,12 +403,13 @@ footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 <p>Thank you for choosing Lotus Blossom Cleaners. Here is what happens next:</p>
 <ol class="next">
 <li><b>Laura confirms your price.</b> She will text you, usually the same day, to confirm your price and arrival time.</li>
-<li><b>Reserve your date.</b> Pay your $50 deposit through the secure link we send you. It is applied to your total.</li>
+<li><b>Reserve your date.</b> Pay your $50 deposit now with the button below, or later with the secure link we text you. It is applied to your total.</li>
 <li><b>A reminder the day before.</b> We text you the day before your cleaning.</li>
 <li><b>We arrive and clean.</b> Please tidy up a little so we can reach every surface. You pay the balance after your cleaning.</li>
 </ol>
+<a class="btn p" id="payDep" href="https://book.stripe.com/cNidR97fD58PgVo1jLabK00" target="_blank" rel="noopener">Pay my $50 deposit</a>
+<p class="note2">Secure payment by Stripe.</p>
 <p class="muted">Questions? Call or text <a href="tel:+14697869853">(469) 786-9853</a>.</p>
-<p class="note2">Website preview: no booking was sent.</p>
 <button type="button" class="btn s" id="again">Make another booking</button>
 </div>
 <aside class="sum" aria-live="polite">
@@ -538,6 +539,8 @@ footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 const $=id=>document.getElementById(id);
 // Lotus OS (Supabase): public key, safe in the page; the database only lets it call enviar_solicitud.
 const LBC_API='https://zkdmcpyxytqvtapgvbkl.supabase.co';
+// Stripe: fixed $50 booking deposit link (Payment Link, no keys needed).
+const LBC_DEPOSIT='https://book.stripe.com/cNidR97fD58PgVo1jLabK00';
 const LBC_KEY='sb_publishable_cquxCvLzhXGP6EKFFjyTOA_FiP-MQBS';
 const f=$('f');
 const fmt=v=>{if(!v)return'Choose a date';const[y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})};
@@ -618,6 +621,8 @@ f.addEventListener('submit',e=>{
     if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(_){}throw new Error(m.startsWith('Please')||m.startsWith('We are')?m:'We could not send your request. Please try again or call us at (469) 786-9853.')}
     const first=$('name').value.trim().split(' ')[0];
     $('doneT').textContent=`You’re all set, ${first}!`;
+    const em=$('mail').value.trim();
+    $('payDep').href=LBC_DEPOSIT+(em?`?prefilled_email=${encodeURIComponent(em)}`:'');
     f.hidden=true;$('done').hidden=false;$('book').scrollIntoView({block:'start'});
   }).catch(err=>{
     bad(err&&err.message&&!/fetch|network/i.test(err.message)?err.message:'We could not send your request. Please check your connection or call us at (469) 786-9853.');
